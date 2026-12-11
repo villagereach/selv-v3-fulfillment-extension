@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * Validates the SELV additional shipment fields carried in {@code ShipmentDto.extraData} before the
  * shipment is created. Every field is optional, so a value is checked only when it is present:
  * the counter fields must be non-negative whole numbers, the truck registration must match the
- * Mozambican plate format, and the free-text fields are length-bounded.
+ * Mozambican plate format or its pre-2011 variant, and the free-text fields are length-bounded.
  */
 @Component
 public class AdditionalShipmentInfoValidator {
@@ -43,6 +43,14 @@ public class AdditionalShipmentInfoValidator {
   // Keep byte-identical with the UI (selv-v3-ui choose-date-modal.controller.js
   // truckRegistrationPattern).
   static final String TRUCK_REGISTRATION_PATTERN = "^[A-Z]{3}[0-9]{3}[A-Z]{2}$";
+
+  // Pre-2011 plate format, still in use on older vehicles: three letters and four digits. On the
+  // plate the digits are split as "MLY 01-81"; like the current format it is entered without
+  // separators (MLY0181).
+  // Keep byte-identical with the UI (selv-v3-ui choose-date-modal.controller.js
+  // oldTruckRegistrationPattern).
+  static final String OLD_TRUCK_REGISTRATION_PATTERN = "^[A-Z]{3}[0-9]{4}$";
+
   // ASCII digits only - Integer.parseInt would also accept Unicode digits (e.g. Arabic-Indic) and
   // a leading sign. 1-9 digits keeps the value a non-negative integer within int range, so a
   // downstream report cast cannot overflow.
@@ -55,7 +63,8 @@ public class AdditionalShipmentInfoValidator {
   static final String ERROR_TEXT_TOO_LONG = "must be at most " + MAX_TEXT_LENGTH + " characters";
   static final String ERROR_TRUCK_FORMAT =
       "Truck registration must match the format AAA123XX "
-          + "(three letters, three digits, two letters).";
+          + "(three letters, three digits, two letters) "
+          + "or the old format AAA1234 (three letters, four digits).";
 
   /**
    * Validates the additional shipment fields. Each field is optional; a present value is checked
@@ -90,7 +99,8 @@ public class AdditionalShipmentInfoValidator {
   }
 
   private void validateTruckRegistration(String value) {
-    if (StringUtils.isNotEmpty(value) && !value.matches(TRUCK_REGISTRATION_PATTERN)) {
+    if (StringUtils.isNotEmpty(value) && !value.matches(TRUCK_REGISTRATION_PATTERN)
+        && !value.matches(OLD_TRUCK_REGISTRATION_PATTERN)) {
       throw new ValidationException(ERROR_TRUCK_FORMAT);
     }
   }
