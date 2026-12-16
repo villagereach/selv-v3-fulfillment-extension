@@ -44,12 +44,12 @@ public class AdditionalShipmentInfoValidator {
   // truckRegistrationPattern).
   static final String TRUCK_REGISTRATION_PATTERN = "^[A-Z]{3}[0-9]{3}[A-Z]{2}$";
 
-  // Pre-2011 plate format, still in use on older vehicles: three letters and four digits. On the
-  // plate the digits are split as "MLY 01-81"; like the current format it is entered without
-  // separators (MLY0181).
+  // Pre-2011 plate format, still in use on older vehicles: three letters, a space and four digits
+  // (e.g. MLY 0181). Unlike in the current format, the space is required, because these plates
+  // have long been written with it. The hyphen shown on the plate (MLY 01-81) is not entered.
   // Keep byte-identical with the UI (selv-v3-ui choose-date-modal.controller.js
   // oldTruckRegistrationPattern).
-  static final String OLD_TRUCK_REGISTRATION_PATTERN = "^[A-Z]{3}[0-9]{4}$";
+  static final String OLD_TRUCK_REGISTRATION_PATTERN = "^[A-Z]{3} [0-9]{4}$";
 
   // ASCII digits only - Integer.parseInt would also accept Unicode digits (e.g. Arabic-Indic) and
   // a leading sign. 1-9 digits keeps the value a non-negative integer within int range, so a
@@ -64,7 +64,7 @@ public class AdditionalShipmentInfoValidator {
   static final String ERROR_TRUCK_FORMAT =
       "Truck registration must match the format AAA123XX "
           + "(three letters, three digits, two letters) "
-          + "or the old format AAA1234 (three letters, four digits).";
+          + "or the old format AAA 1234 (three letters, a space, four digits).";
 
   /**
    * Validates the additional shipment fields. Each field is optional; a present value is checked
