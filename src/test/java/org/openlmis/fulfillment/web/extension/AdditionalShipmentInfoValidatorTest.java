@@ -146,10 +146,23 @@ public class AdditionalShipmentInfoValidatorTest {
   }
 
   @Test
+  public void shouldAcceptOldFormatTruckRegistration() {
+    String[] valid = {"MLY 01-81", "AAA 00-00", "ABC 12-34"};
+    for (String value : valid) {
+      assertThat(catchThrowable(() -> validator.validate(map(TRUCK_REGISTRATION, value))))
+          .as("expected '%s' to be accepted", value)
+          .isNull();
+    }
+  }
+
+  @Test
   public void shouldRejectMalformedTruckRegistration() {
-    // No dashes or other separators are allowed; the groups run together (AAA123XX).
+    // No dashes or other separators are allowed in the current format; the groups run together
+    // (AAA123XX). The old format requires both its space and its hyphen (AAA 12-34).
     String[] malformed = {"abc123xx", "AB1234XX", "ABC12XX", "AAA123A", "AAA1234XX", "AAA123",
-        "AAA123xx", "AAA123XX\n", " AAA123XX", "ABC-123-MP", "AAA1-23XX", "A-AA123XX"};
+        "AAA123xx", "AAA123XX\n", " AAA123XX", "ABC-123-MP", "AAA1-23XX", "A-AA123XX",
+        "MLY0181", "MLY 0181", "MLY01-81", "MLY-01-81", "MLY 01 81", "MLY  01-81", "mly 01-81",
+        "MLY 01-8", "MLY 01-81 "};
     for (String value : malformed) {
       assertThat(catchThrowable(() -> validator.validate(map(TRUCK_REGISTRATION, value))))
           .as("expected '%s' to be rejected", value)
@@ -181,7 +194,9 @@ public class AdditionalShipmentInfoValidatorTest {
         .hasMessageContaining("packingPerson must be at most 255 characters");
     assertThat(catchThrowable(() -> validator.validate(map(TRUCK_REGISTRATION, "abc"))))
         .hasMessageContaining("Truck registration must match the format AAA123XX "
-            + "(three letters, three digits, two letters).");
+            + "(three letters, three digits, two letters) "
+            + "or the old format AAA 12-34 "
+            + "(three letters, a space, two digits, a hyphen, two digits).");
   }
 
   private static Map<String, String> map(String key, String value) {
